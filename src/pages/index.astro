@@ -4,28 +4,41 @@
 import { Image, Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Plate from '../components/Plate.astro';
+import Cite from '../components/Cite.astro';
 import { IMG, LAYERS, COPERNICUS } from '../data/images';
 import site from '../data/site.json';
-import { getNews, getAllEvents, fmtDate, currentMonth, isEvent, isPast, TYPE_LABEL } from '../lib/content';
-import tooth from '../assets/icons/human_tooth_white.svg';
-import mouflon from '../assets/icons/mouflon_white.svg';
-import barley from '../assets/icons/barley_white.svg';
-import isotope from '../assets/icons/isotope_atom_white.svg';
+import { getNews, getAllEvents, fmtDate, isEvent, isPast, TYPE_LABEL } from '../lib/content';
 
 // "Latest": upcoming events first (soonest first), then the newest other entries; four in all
 const { upcoming } = await getAllEvents();
 const latest = [...upcoming.slice(0, 2), ...(await getNews()).filter((p) => !upcoming.some((u) => u.id === p.id))].slice(0, 4);
-const month = Math.min(24, Math.max(1, currentMonth()));
 const words = site.hero_title.trim().split(/\s+/);
 const h1 = words.length > 3 ? [words[0], words.slice(1, -2).join(' '), words.slice(-2).join(' ')] : [words.join(' ')];
 const base = LAYERS[0];
 const lensLayers = LAYERS.slice(1);
+// Evidence rows: each has an image "swath" strip (AI images; no AI line here, coordinator 16 Nov 2026: the same pictures are labelled in the gallery below).
+// pos = object-position, so the strip keeps the subject (people and house, the whole mouflon head and horns, drill tip and tooth).
 const evidence = [
-  { icon: tooth, t: 'People', d: 'Age, health and diet of people from published burials. Pictograms only: no images of human remains.' },
-  { icon: mouflon, t: 'Animals', d: 'Sheep, goat, cattle, pig, deer and mouflon: herding, hunting and feasting.' },
-  { icon: barley, t: 'Plants', d: 'Charred seeds and grains: which crops were grown, stored and cooked.' },
-  { icon: isotope, t: 'Isotopes', d: 'Carbon and nitrogen indicate diet; strontium and oxygen indicate whether people grew up locally.' },
+  { pic: IMG.potter, pos: '55% 60%', t: 'People', d: 'Age, health and diet of people from published burials. No images of human remains.' },
+  { pic: IMG.mouflon, pos: '50% 20%', t: 'Animals', d: 'Sheep, goat, cattle, pig, deer and mouflon: herding, hunting and feasting.' },
+  { pic: IMG.lentils, pos: '50% 50%', t: 'Plants', d: 'Charred seeds and grains: which crops were grown, stored and cooked.' },
+  { pic: IMG.isotopes, pos: '50% 65%', t: 'Isotopes', d: 'Carbon and nitrogen indicate diet; strontium and oxygen indicate whether people grew up locally.' },
 ];
+// Pixel-dissolve mask for the strips: squares thin out towards the left edge (same seeded RNG idea as PixelEdge.astro).
+// Cells are c+1 wide with crispEdges so no hairline seams show; the solid part right of the dissolve is one rect.
+const SWATH_MASK = (() => {
+  const cols = 60, rows = 18, c = 12, fade = 16;
+  let s = 7;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const cells: string[] = [];
+  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+    const p = Math.min(1, k / fade); // the first 16 columns dissolve
+    if (rnd() < Math.pow(p, 1.3) && k < fade) cells.push(`<rect x="${k * c}" y="${r * c}" width="${c + 1}" height="${c + 1}"/>`);
+  }
+  cells.push(`<rect x="${fade * c}" y="0" width="${(cols - fade) * c + 1}" height="${rows * c + 1}"/>`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cols * c} ${rows * c}" preserveAspectRatio="none" shape-rendering="crispEdges"><g fill="#fff">${cells.join('')}</g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+})();
 // Gallery: landscape, animals, plants and daily life, interleaved so neighbours differ. Every picture is shown whole (no cropping).
 const plates = [
   { pic: IMG.aerial, k: 'life' }, { pic: IMG.mouflon, k: 'animals' }, { pic: IMG.foothills, k: 'land' }, { pic: IMG.potter, k: 'life' },
@@ -39,7 +52,7 @@ const ticker = ['24 months', 'Jul 2026 to Jun 2028', '5 open FAIR datasets', '0 
 ---
 <Base>
     <section class="a-hero" aria-labelledby="a-h1">
-      <p class="mono a-kick"><i class="dot" aria-hidden="true"></i>Sentinel-2 · 786 km · 15 Mar 2025 · Month {String(month).padStart(2, '0')} of 24</p>
+      <p class="mono a-kick"><i class="dot" aria-hidden="true"></i>Sentinel-2 · 786 km · 15 Mar 2025</p>
       <h1 id="a-h1">{h1.map((w, i) => <><span class:list={[i === h1.length - 1 && h1.length > 1 && 'hot']}>{w}</span>{' '}</>)}</h1>
 
       <div class="a-island" data-lens>
@@ -109,13 +122,15 @@ const ticker = ['24 months', 'Jul 2026 to Jun 2028', '5 open FAIR datasets', '0 
         <p class="mono"><b>03</b> Below ground · the published record</p>
         <h2 id="a-e-h">Four kinds of evidence, already published</h2>
       </div>
-      <ul class="a-wrap a-evlist">
+      <ul class="a-wrap a-evlist" style={`--swath-mask:${SWATH_MASK}`}>
         {evidence.map((e, i) => (
           <li>
             <span class="mono">EV-{String(i + 1).padStart(2, '0')}</span>
             <h3>{e.t}</h3>
             <p>{e.d}</p>
-            <Image src={e.icon} alt="" width={72} height={72} />
+            <div class="ev-swath" style={`--pos:${e.pos}`}>
+              <Picture src={e.pic.src} alt={e.pic.alt} widths={[480, 840, 1200]} sizes="(max-width: 900px) 100vw, 420px" formats={['avif', 'webp']} loading="lazy" decoding="async" />
+            </div>
           </li>
         ))}
       </ul>
@@ -137,8 +152,8 @@ const ticker = ['24 months', 'Jul 2026 to Jun 2028', '5 open FAIR datasets', '0 
               <source src="/media/flight-troodos-720.mp4" type="video/mp4" />
             </video>
             <div class="fo-ai">
-              <video muted playsinline preload="metadata" poster="/media/flyover-ai-final-720-poster.jpg">
-                <source src="/media/flyover-ai-final-720.mp4" type="video/mp4" />
+              <video muted playsinline preload="metadata" poster="/media/flyover-ai-v09-720-poster.jpg">
+                <source src="/media/flyover-ai-v09-720.mp4" type="video/mp4" />
               </video>
             </div>
             <span class="fo-line" aria-hidden="true"><i>↔</i></span>
@@ -148,11 +163,17 @@ const ticker = ['24 months', 'Jul 2026 to Jun 2028', '5 open FAIR datasets', '0 
           </div>
           <div class="fo-bar">
             <button type="button" data-fo-play aria-pressed="false">▶ Play both flights</button>
+            <div class="fo-speed" role="group" aria-label="Playback speed">
+              <span class="mono dim" aria-hidden="true">Speed</span>
+              <button type="button" data-rate="0.5" aria-pressed="false" aria-label="Half speed">0.5×</button>
+              <button type="button" data-rate="0.75" aria-pressed="true" aria-label="Three-quarter speed">0.75×</button>
+              <button type="button" data-rate="1" aria-pressed="false" aria-label="Normal speed">1×</button>
+            </div>
             <span class="mono dim">Drag the divider, or use the arrow keys, to compare</span>
           </div>
           <figcaption id="a-f-cap" class="fo-cap">
             <p><b>Left · Real data, no sound.</b> A nine-second flight towards the Troodos, rendered by BIOLAND-Cy from the Sentinel-2 image of 15 March 2025 draped on the Copernicus DEM. Contains modified Copernicus Sentinel data (2025).</p>
-            <p><b>Right · AI-generated video:</b> the same flight reimagined as the landscape may have looked around 3000 BC, with farming villages of round houses, their people and their flocks. Reconstruction based on published evidence; the people are fictional. An interpretation, not a record of the past.</p>
+            <p><b>Right · AI-generated video:</b> the same flight reimagined as the landscape may have looked around 2000 BC, with farming villages of rectangular houses, their flocks and dogs. Reconstruction based on published evidence (<Cite k="webb-frankel-1999" />; <Cite k="scire-calabrisotto-2020" />); the figures are illustrative. 3D animals: igor-lir, s8819296 and kenchoo (CC BY 4.0, via Sketchfab). An interpretation, not a record of the past.</p>
           </figcaption>
         </figure>
       </div>
@@ -310,6 +331,15 @@ const ticker = ['24 months', 'Jul 2026 to Jun 2028', '5 open FAIR datasets', '0 
     const btn = fo.querySelector<HTMLButtonElement>('[data-fo-play]')!;
     const END = Number(fo.dataset.end) || 9;
     let raf = 0;
+    // Speed: starts a little slower than real time so the two landscapes can be compared; visitors can pick 0.5×, 0.75× or 1×.
+    // defaultPlaybackRate too, because a reload of the source resets playbackRate to it.
+    const rates = [...fo.querySelectorAll<HTMLButtonElement>('[data-rate]')];
+    const setRate = (r: number) => {
+      [real, ai].forEach((v) => { v.defaultPlaybackRate = r; v.playbackRate = r; });
+      rates.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.rate) === r)));
+    };
+    rates.forEach((b) => b.addEventListener('click', () => setRate(Number(b.dataset.rate))));
+    setRate(Number(rates.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.rate) || 0.75);
     range.addEventListener('input', () => fo.style.setProperty('--p', `${range.value}%`));
     const label = () => { const on = playing && !real.paused; btn.textContent = on ? '❚❚ Pause' : '▶ Play both flights'; btn.setAttribute('aria-pressed', String(on)); };
     let playing = false;

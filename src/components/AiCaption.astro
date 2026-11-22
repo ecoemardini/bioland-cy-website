@@ -1,0 +1,22 @@
+---
+// Caption text of an AI picture, shared by Figure.astro and Plate.astro so the two always read the same:
+//   "AI-generated image: <caption>. Reconstruction based on published evidence (<ref>; <ref>); the people are fictional."
+// AI pictures with sources that are not reconstructions (e.g. the mouflon) get " Sources: <ref>; <ref>." after the caption.
+// Each <ref> is a Cite: hover or focus shows the full reference, a click opens the publication in a new tab.
+// The full list is also on /research (#refs). Pictures without sources read as before.
+import type { Pic } from '../data/images';
+import Cite from './Cite.astro';
+interface Props { pic: Pic }
+const { pic } = Astro.props;
+type Seg = string | { k: string };
+const keys = pic.sources ?? [];
+const cites: Seg[] = keys.flatMap((k, i) => (i ? ['; ', { k }] : [{ k }]));
+const segs: Seg[] = [`${pic.caption}.`];
+if (pic.recon) {
+  segs.push(' Reconstruction based on published evidence', ...(keys.length ? [' (', ...cites, ')'] : []), pic.people ? '; the people are fictional.' : '.');
+} else {
+  if (pic.people) segs.push(' The people are fictional.');
+  if (keys.length) segs.push(' Sources: ', ...cites, '.');
+}
+---
+<b>AI-generated image:</b> {segs.map((s) => (typeof s === 'string' ? s : <Cite k={s.k} />))}

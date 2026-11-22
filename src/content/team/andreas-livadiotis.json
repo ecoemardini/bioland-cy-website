@@ -3,5 +3,6 @@
   "role": "Assistant Researcher · GIS & EO",
   "order": 2,
   "bio": "Geophysics, GIS and UAV survey; supports the Earth Observation processing and spatial-analysis tasks in WP3–WP5.",
-  "photo": "./andreas-livadiotis.jpg"
+  "photo": "./andreas-livadiotis.jpg",
+  "eratosthenes": "https://eratosthenes.org.cy/team/andreas-livadiotis/"
 }

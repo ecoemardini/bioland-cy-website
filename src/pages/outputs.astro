@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import Timeline from '../components/Timeline.astro';
 import { getDeliverables, STATUS, WPS, monthDate, currentMonth } from '../lib/content';
 const all = await getDeliverables();
 const pub = all.filter((d) => d.data.public && (d.data.pdf || d.data.doi));
@@ -11,13 +10,6 @@ const doiUrl = (d: string) => (d.startsWith('http') ? d : `https://doi.org/${d}`
 <Base title="Outputs & data" description="BIOLAND-Cy deliverables, open datasets, code and publications, with their status and downloads.">
   <PageHead eyebrow="Outputs & data" n="§02" title="Outputs, data and code"
     lead="Everything BIOLAND-Cy produces is planned to be open: datasets under CC BY 4.0 with DOIs, code under the MIT licence and open-access papers. This page lists every deliverable and its status." />
-
-  <section class="section-tight navy-field" aria-labelledby="tl-h">
-    <div class="wrap">
-      <p class="eyebrow" id="tl-h">Progress · 24 months</p>
-      <Timeline />
-    </div>
-  </section>
 
   <section class="section-tight" aria-labelledby="dl-h">
     <div class="wrap">

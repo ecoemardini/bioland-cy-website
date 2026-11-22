@@ -29,7 +29,7 @@ const names: Record<string, string> = { instagram: 'Instagram', linkedin: 'Linke
           <p style="margin:0">Dr Mahmoud Mardini<br />ERATOSTHENES Centre of Excellence<br />Limassol, Cyprus<br /><a href={`mailto:${site.contact_email}`}>{site.contact_email}</a></p>
         </div>
         {social.length > 0 && (
-          <div class="card">
+          <div class="card" id="follow">
             <h2 style="font-size:var(--step-1)">Follow BIOLAND-Cy</h2>
             <p class="btn-row" style="margin:0">{social.map(([k, u]) => <a class="chip-link" href={u} rel="me noopener">{names[k] ?? k}</a>)}</p>
           </div>

@@ -23,11 +23,14 @@ const initials = (n: string) => n.replace(/^Dr\.?\s+/, '').split(/\s+/).map((w) 
             <h3 style="margin-bottom:4px">{p.data.name}</h3>
             <p class="meta" style="margin:0 0 12px">{p.data.role}</p>
             {p.data.bio && <p class="muted">{p.data.bio}</p>}
-            <p class="small" style="margin:0">
-              {p.data.email && <a href={`mailto:${p.data.email}`} style="margin-right:14px">E-mail</a>}
-              {p.data.orcid && <a href={`https://orcid.org/${p.data.orcid}`} style="margin-right:14px">ORCID</a>}
-              {p.data.linkedin && <a href={p.data.linkedin}>LinkedIn</a>}
-            </p>
+            <ul class="team-links" aria-label={`Profiles of ${p.data.name}`}>
+              {p.data.email && <li><a href={`mailto:${p.data.email}`}>E-mail</a></li>}
+              {p.data.eratosthenes && <li><a href={p.data.eratosthenes} target="_blank" rel="noopener">ERATOSTHENES<span class="visually-hidden"> staff page (opens in a new tab)</span></a></li>}
+              {p.data.orcid && <li><a href={`https://orcid.org/${p.data.orcid}`} target="_blank" rel="noopener">ORCID<span class="visually-hidden"> (opens in a new tab)</span></a></li>}
+              {p.data.researchgate && <li><a href={p.data.researchgate} target="_blank" rel="noopener">ResearchGate<span class="visually-hidden"> (opens in a new tab)</span></a></li>}
+              {p.data.academia && <li><a href={p.data.academia} target="_blank" rel="noopener">Academia<span class="visually-hidden"> (opens in a new tab)</span></a></li>}
+              {p.data.linkedin && <li><a href={p.data.linkedin} target="_blank" rel="noopener">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a></li>}
+            </ul>
           </article>
         ))}
       </div>
@@ -48,28 +51,32 @@ const initials = (n: string) => n.replace(/^Dr\.?\s+/, '').split(/\s+/).map((w) 
   </section>
 
   <section class="section-tight" aria-labelledby="fund-h">
-    <div class="wrap-narrow">
-      <div class="card" id="funding" style="scroll-margin-top:calc(var(--header-h) + 24px)">
-        <p class="eyebrow">Funding</p>
-        <h2 id="fund-h" class="visually-hidden">Funding</h2>
-        <img src="/brand/funders/EN_Co-fundedbytheEU_RGB_NEG.svg" alt="Co-funded by the European Union" width="260" height="58" style="height:58px;width:auto;margin-bottom:14px" />
-        <p>{site.funding_en}</p>
-        <p lang="el">{site.funding_el}</p>
-        <dl style="display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:18px 0 0" class="small">
-          <dt class="muted">Project</dt><dd style="margin:0">{site.project_code}</dd>
-          <dt class="muted">Duration</dt><dd style="margin:0">24 months, 1 July 2026 – 30 June 2028</dd>
-          <dt class="muted">Implemented by</dt><dd style="margin:0">ERATOSTHENES Centre of Excellence, Limassol</dd>
+    <div class="wrap">
+      <div class="card fund-card" id="funding" style="scroll-margin-top:calc(var(--header-h) + 24px)">
+        <div>
+          <p class="eyebrow">Funding</p>
+          <h2 id="fund-h" class="visually-hidden">Funding</h2>
+          <img src="/brand/funders/EN_Co-fundedbytheEU_RGB_NEG.svg" alt="Co-funded by the European Union" width="260" height="58" style="height:58px;width:auto;margin-bottom:14px" />
+          <p>{site.funding_en}</p>
+          <p lang="el">{site.funding_el}</p>
+        </div>
+        <dl class="fund-facts">
+          <dt class="muted">Project</dt><dd>{site.project_code}</dd>
+          <dt class="muted">Duration</dt><dd>24 months, 1 July 2026 – 30 June 2028</dd>
+          <dt class="muted">Implemented by</dt><dd>ERATOSTHENES Centre of Excellence, Limassol</dd>
         </dl>
       </div>
     </div>
   </section>
 
   <section class="section" id="image-credits" style="background:var(--surface-2)" aria-labelledby="cr-h">
-    <div class="wrap-narrow prose">
+    <div class="wrap">
       <h2 id="cr-h" style="font-size:var(--step-3)">Image credits</h2>
-      <p><strong>Satellite maps and 3D views</strong> are real data. {COPERNICUS} Sentinel-1 coherence: Kellndorfer et al. 2022, Global Seasonal Sentinel-1 Interferometric Coherence (CC BY 4.0). Lakes: JRC Global Surface Water. Maps and 3D views: BIOLAND-Cy / ERATOSTHENES Centre of Excellence.</p>
+      <div class="grid g3 credits">
+      <p><strong>Satellite maps and 3D views</strong> are real data. {COPERNICUS} Sentinel-1 coherence: Kellndorfer et al. 2022, Global Seasonal Sentinel-1 Interferometric Coherence (CC BY 4.0). Lakes: JRC Global Surface Water. Sea depths: EMODnet Bathymetry Consortium, EMODnet Digital Bathymetry (CC BY 4.0). Maps and 3D views: BIOLAND-Cy / ERATOSTHENES Centre of Excellence.</p>
       <p><strong>Pictures captioned “AI-generated image”</strong> are AI-generated illustrations, made for BIOLAND-Cy and checked against published evidence. Reconstructions of the past are interpretations, and the people in them are fictional. They are not photographs of real places or people.</p>
       <p><strong>Event photographs</strong>: ERATOSTHENES Centre of Excellence.</p>
+      </div>
     </div>
   </section>
 </Base>

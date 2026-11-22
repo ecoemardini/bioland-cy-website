@@ -107,21 +107,29 @@
 
 /* evidence */
 .pa .a-evlist { list-style: none; margin: 0 auto; padding-block: 0; }
-.pa .a-evlist li { display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; align-items: center; padding: clamp(18px, 2.4vw, 34px) 0; border-top: 1px solid var(--line); transition: background 0.3s, padding 0.3s, color 0.3s; }
+.pa .a-evlist li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 20px; align-items: center; padding: clamp(18px, 2.4vw, 34px) 0; border-top: 1px solid var(--line); transition: background 0.3s, padding 0.3s, color 0.3s; }
 .pa .a-evlist li:last-child { border-bottom: 1px solid var(--line); }
 .pa .a-evlist .mono { grid-column: 1 / -1; color: var(--dim); }
 .pa .a-evlist h3 { margin: 0; font-size: clamp(2rem, 1.2rem + 3.4vw, 4.4rem); font-stretch: 75%; font-weight: 800; line-height: 0.86; letter-spacing: -0.03em; text-transform: uppercase; }
 .pa .a-evlist p { margin: 0; grid-column: 1; max-width: 52ch; color: #d3d7de; }
-.pa .a-evlist img { grid-row: 2 / span 2; grid-column: 2; width: clamp(44px, 6vw, 84px); height: auto; opacity: 0.9; transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* image "swath" strip (16 Nov 2026): pixel-dissolve left edge (mask built in index.astro), night-blue duotone at rest,
+   full colour when the row is hovered or focused. Phones: full width under the row text, 3.3:1. */
+.pa .a-evlist .ev-swath { position: relative; isolation: isolate; overflow: hidden; grid-column: 1 / -1; aspect-ratio: 3.3 / 1; margin-top: 10px;
+  -webkit-mask-image: var(--swath-mask); mask-image: var(--swath-mask); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.pa .a-evlist .ev-swath picture { display: block; height: 100%; }
+.pa .a-evlist .ev-swath img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); filter: grayscale(1) contrast(1.15) brightness(0.85); transition: filter 0.3s; }
+.pa .a-evlist .ev-swath::after { content: ''; position: absolute; inset: 0; background: #2b5a7d; mix-blend-mode: color; pointer-events: none; transition: opacity 0.3s; }
+.pa .a-evlist li:hover .ev-swath img, .pa .a-evlist li:focus-within .ev-swath img { filter: none; }
+.pa .a-evlist li:hover .ev-swath::after, .pa .a-evlist li:focus-within .ev-swath::after { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .pa .a-evlist .ev-swath img, .pa .a-evlist .ev-swath::after { transition: none; } }
 @media (hover: hover) and (min-width: 900px) {
-  .pa .a-evlist li { grid-template-columns: 90px minmax(0, 1fr) minmax(0, 40ch) auto; }
+  .pa .a-evlist li { grid-template-columns: 90px minmax(max-content, 1fr) minmax(0, 40ch) auto; } /* titles never shrink under the strip */
   .pa .a-evlist .mono { grid-column: 1; }
   .pa .a-evlist p { grid-column: 3; opacity: 0; translate: 16px 0; transition: opacity 0.3s, translate 0.3s; }
-  .pa .a-evlist img { grid-row: 1; grid-column: 4; }
+  .pa .a-evlist .ev-swath { grid-row: 1; grid-column: 4; width: min(420px, 30vw); aspect-ratio: 420 / 128; margin-top: 0; }
   .pa .a-evlist li:hover, .pa .a-evlist li:focus-within { background: var(--hot); color: #08111f; padding-inline: 24px; }
   .pa .a-evlist li:hover .mono, .pa .a-evlist li:hover p { color: #08111f; }
   .pa .a-evlist li:hover p { opacity: 1; translate: 0; }
-  .pa .a-evlist li:hover img { filter: invert(1); transform: rotate(-8deg) scale(1.15); }
 }
 .pa .a-manifesto { font-size: clamp(1.6rem, 1rem + 2.4vw, 3.2rem); font-stretch: 80%; font-weight: 700; line-height: 1; letter-spacing: -0.02em; margin-top: clamp(48px, 8vw, 120px); margin-bottom: 0; max-width: 22ch; margin-inline: 0; padding-left: var(--g); }
 
@@ -331,6 +339,8 @@ body.pa { --logo-h: 72px; }
 .pa .fo-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pa .fo-ai { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--p)); }
 .pa .a-flyover { --p: 50%; }
+/* Laptop screens: keep the whole slider (video, controls) inside the window; large monitors unchanged (16 Nov 2026) */
+.pa .a-flyover { max-width: min(100%, calc((100svh - 240px) * 16 / 9)); margin-inline: auto; }
 .pa .fo-line { position: absolute; top: 0; bottom: 0; left: var(--p); width: 2px; background: #fff; translate: -1px 0; pointer-events: none; box-shadow: 0 0 18px rgb(0 0 0 / 0.5); }
 .pa .fo-line i { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #08111f; display: grid; place-items: center; font-style: normal; font-size: 1.1rem; box-shadow: 0 6px 20px rgb(0 0 0 / 0.4); }
 .pa .fo-tag { position: absolute; top: clamp(10px, 1.6vw, 18px); padding: 7px 11px; border-radius: 999px; background: rgb(6 8 12 / 0.72); backdrop-filter: blur(6px); color: #fff; font: 600 0.64rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; pointer-events: none; }
@@ -338,7 +348,12 @@ body.pa { --logo-h: 72px; }
 .pa .fo-stage input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
 .pa .fo-stage:has(input:focus-visible) .fo-line i { outline: 3px solid var(--hot); outline-offset: 3px; }
 .pa .fo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
-.pa .fo-bar button { font: 600 0.74rem/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; background: var(--hot); color: #08111f; border: 0; border-radius: 999px; padding: 13px 20px; cursor: pointer; }
+.pa .fo-speed { display: inline-flex; align-items: center; gap: 6px; }
+.pa .fo-speed span { margin-right: 4px; }
+.pa .fo-speed button { font: 600 0.7rem/1 var(--mono); letter-spacing: 0.04em; background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 10px 13px; min-width: 44px; min-height: 40px; cursor: pointer; }
+.pa .fo-speed button[aria-pressed="true"] { background: var(--text); color: #08111f; border-color: var(--text); }
+.pa .fo-speed button:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+.pa .fo-bar [data-fo-play] { font: 600 0.74rem/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; background: var(--hot); color: #08111f; border: 0; border-radius: 999px; padding: 13px 20px; cursor: pointer; }
 .pa .fo-cap { display: grid; gap: 8px 32px; font: 400 0.74rem/1.6 var(--mono); color: var(--dim); }
 .pa .fo-cap p { margin: 0; max-width: 80ch; }
 .pa .fo-cap b { color: var(--text); font-weight: 600; }
@@ -414,3 +429,53 @@ body.pa { --logo-h: 72px; }
 }
 @media (min-width: 1200px) and (max-width: 1535px) { .pa .a-head .a-news-cta { display: none; } .pa .a-head nav { margin-left: auto; } }
 @media (min-width: 1200px) and (max-width: 1439px) { .pa .a-head li a { padding-inline: 12px; } }
+/* round 5 (16 Nov 2026): all four logos in the top band; the footer keeps only the funding statement.
+   EU emblem stays the largest logo (height logo-h x 1.23); partner logos sit after a thin divider. */
+.pa .fstrip { flex-wrap: wrap; }
+.pa .fstrip .f-sep { align-self: stretch; width: 1px; background: #d6d2c6; margin-block: 8px; }
+.pa .fstrip .f-rif, .pa .fstrip .f-ecoe { height: calc(var(--logo-h) * 0.9); }
+@media (max-width: 1199px) { .pa .fstrip p { display: none; } }
+@media (min-width: 761px) and (max-width: 899px) { .pa .fstrip { gap: 14px; } .pa .fstrip .f-rif, .pa .fstrip .f-ecoe { height: calc(var(--logo-h) * 0.75); } }
+@media (max-width: 760px) {
+  .pa .fstrip { row-gap: 8px; }
+  .pa .fstrip .f-sep { flex-basis: 100%; width: auto; height: 1px; margin: 0; align-self: auto; }
+  .pa .fstrip .f-rif, .pa .fstrip .f-ecoe { height: 40px; }
+}
+.pa .a-fund-text { border-top: 0; padding-top: 0; }
+
+/* ---- round 6 (20 Nov 2026): coordinator's review of the local draft ---------------------------------------- */
+/* hero headline: smaller on laptop screens, sized by width and by height */
+.pa .a-hero h1 { font-size: clamp(2.6rem, min(7.8vw, 15svh), 9.5rem); }
+/* tighter vertical rhythm: less empty space between sections on every page */
+.pa .section { padding-block: clamp(36px, 4.2vw, 64px); }
+.pa .section-tight { padding-block: clamp(28px, 3.4vw, 48px); }
+.pa .page-head { padding-block: clamp(28px, 4.5vw, 64px) clamp(22px, 3vw, 40px); margin-bottom: clamp(24px, 3.5vw, 44px); }
+.pa .a-sec-head { padding-top: clamp(44px, 5vw, 80px); padding-bottom: clamp(24px, 3.5vw, 48px); }
+.pa .a-manifesto { margin-top: clamp(36px, 5vw, 80px); }
+.pa .a-foot { margin-top: clamp(24px, 3vw, 48px); }
+.pa .sec-head { margin-bottom: clamp(24px, 3.5vw, 40px); }
+.pa h2 + :is(p, ul, .grid) { margin-top: 18px; }
+.pa .prose .eyebrow + h2 { margin-top: 0; }
+.pa .a-fgrid ul { align-content: start; }
+/* section labels ("The project", "Objectives", page labels) a little larger */
+.pa .eyebrow { font-size: clamp(0.8rem, 0.72rem + 0.3vw, 0.96rem); letter-spacing: 0.1em; }
+/* a figure beside long text follows it while the page scrolls, so the column beside the text is never empty */
+@media (min-width: 901px) { .pa .split > .sticky-fig { position: sticky; top: 24px; align-self: start; } }
+/* two wide figures side by side, each shown whole: column widths follow the pictures' proportions so heights match */
+.pa .fig-pair { display: grid; gap: clamp(20px, 3vw, 40px); grid-template-columns: minmax(0, 3.084fr) minmax(0, 1.654fr); align-items: start; }
+@media (max-width: 760px) { .pa .fig-pair { grid-template-columns: 1fr; } }
+/* about: funding card and image credits use the full page width like every other section */
+.pa .fund-card { display: grid; gap: 24px clamp(28px, 5vw, 72px); }
+.pa .fund-card p { max-width: 75ch; }
+.pa .fund-facts { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; margin: 0; align-content: start; }
+.pa .fund-facts dd { margin: 0; }
+@media (min-width: 901px) { .pa .fund-card { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; } .pa .fund-facts { padding-left: clamp(24px, 3vw, 40px); border-left: 1px solid var(--line); } }
+.pa .credits p { margin: 0; color: var(--text-2); }
+.pa .credits strong { color: var(--text); }
+/* footer: the funding statement is easier to read */
+.pa .a-fund-text p { font-size: clamp(1.05rem, 0.98rem + 0.3vw, 1.2rem); }
+.pa .a-fund-text p[lang='el'] { font-size: clamp(1rem, 0.94rem + 0.25vw, 1.12rem); }
+/* team cards: profile links as small pills */
+.pa .team-links { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pa .team-links a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; font: 500 0.72rem/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: var(--text); }
+.pa .team-links a:hover { background: var(--text); color: var(--bg); }

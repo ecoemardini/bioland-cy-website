@@ -1,12 +1,17 @@
 ---
-// EU and Republic of Cyprus emblems on a light ground, first thing on every page, so they are visible without scrolling
-// on desktop and on phones (CPR Annex IX 1.1; EC Support Kit 6.1). The EU emblem is kept at least as wide as the BIOLAND-Cy logo below it.
+// All funder and partner logos on a light ground, first thing on every page, so the EU and Republic of Cyprus
+// emblems are visible without scrolling on desktop and on phones (CPR Annex IX 1.1; EC Support Kit 6.1).
+// The EU emblem is kept larger than every other logo, including the BIOLAND-Cy logo below it.
+// Since 16 Nov 2026 the footer no longer repeats these logos (coordinator's decision).
 import site from '../data/site.json';
 ---
 <div class="a-top" role="complementary" aria-label="Funding">
   <div class="fstrip">
-    <img src="/brand/funders/EN_Co-fundedbytheEU_RGB_POS.svg" alt="Co-funded by the European Union" width="296" height="66" />
-    <img src="/brand/funders/Cyprus_Republic_logo_EN.svg" alt="Republic of Cyprus" width="83" height="66" />
+    <img class="f-eu" src="/brand/funders/EN_Co-fundedbytheEU_RGB_POS.svg" alt="Co-funded by the European Union" width="296" height="66" />
+    <img class="f-cy" src="/brand/funders/Cyprus_Republic_logo_EN.svg" alt="Republic of Cyprus" width="83" height="66" />
+    <span class="f-sep" aria-hidden="true"></span>
+    <img class="f-rif" src="/brand/funders/RIF_logo_EN_colour.svg" alt="Research and Innovation Foundation" width="180" height="80" />
+    <img class="f-ecoe" src="/brand/funders/ECoE_logo_colour.svg" alt="ERATOSTHENES Centre of Excellence" width="114" height="80" />
     <p>THALIA 2021–2027<br />{site.project_code}</p>
   </div>
 </div>

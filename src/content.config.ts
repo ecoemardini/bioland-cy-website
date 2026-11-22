@@ -60,6 +60,9 @@ const team = defineCollection({
       email: z.string().email().optional(),
       orcid: z.string().optional(),
       linkedin: url.optional(),
+      researchgate: url.optional(),
+      academia: url.optional(),
+      eratosthenes: url.optional(),
     }),
 });
 

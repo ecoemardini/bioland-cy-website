@@ -128,6 +128,9 @@ collections:
       - { name: email, label: E-mail, widget: string, required: false }
       - { name: orcid, label: 'ORCID iD (e.g. 0000-0002-1825-0097)', widget: string, required: false }
       - { name: linkedin, label: LinkedIn profile, widget: string, required: false, pattern: ['^https://', 'Start with https://'] }
+      - { name: researchgate, label: ResearchGate profile, widget: string, required: false, pattern: ['^https://', 'Start with https://'] }
+      - { name: academia, label: Academia.edu profile, widget: string, required: false, pattern: ['^https://', 'Start with https://'] }
+      - { name: eratosthenes, label: ERATOSTHENES staff page, widget: string, required: false, pattern: ['^https://', 'Start with https://'] }
 
   # ------------------------------------------------------------- SITE SETTINGS
   - name: settings

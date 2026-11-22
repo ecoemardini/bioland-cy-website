@@ -1,0 +1,9 @@
+---
+// One short citation ("Knapp 2013") linking to the publication itself, opened in a new tab (coordinator, 16 Nov 2026).
+// src/scripts/site.ts shows the full reference (data-ref) in a small pop-up on hover and keyboard focus.
+import { REFS } from '../data/images';
+interface Props { k: string }
+const r = REFS[Astro.props.k];
+if (!r) throw new Error(`Unknown reference "${Astro.props.k}" (see REFS in src/data/images.ts)`);
+---
+<a class="cite" href={r.url} target="_blank" rel="noopener" data-ref={r.full}>{r.short}<span class="visually-hidden"> (opens in a new tab)</span></a>

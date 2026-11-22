@@ -1,9 +1,7 @@
 ---
-// Page header: mono eyebrow, large title, lead, and an instrument strip with the project clock.
-import { currentMonth } from '../lib/content';
+// Page header: mono eyebrow, large title, lead, and an instrument strip (no project clock: coordinator, 20 Nov 2026).
 interface Props { eyebrow?: string; n?: string; title: string; lead?: string; dark?: boolean }
 const { eyebrow, n, title, lead, dark = false } = Astro.props;
-const m = Math.max(1, Math.min(24, currentMonth()));
 ---
 <header class:list={['page-head', dark && 'on-dark graticule']}>
   <div class="wrap">
@@ -13,6 +11,6 @@ const m = Math.max(1, Math.min(24, currentMonth()));
       {lead && <p class="lead" style="margin:0">{lead}</p>}
     </div>
     <slot />
-    <p class="ph-strip mono"><span>BIOLAND-Cy</span><span>EXCELLENCE/0925/0163</span><span data-pm>Project month {m} / 24</span><span class="hide-s">Cyprus · 34.6–35.7°N · 32.3–34.6°E</span></p>
+    <p class="ph-strip mono"><span>BIOLAND-Cy</span><span>EXCELLENCE/0925/0163</span><span class="hide-s">Cyprus · 34.6–35.7°N · 32.3–34.6°E</span></p>
   </div>
 </header>

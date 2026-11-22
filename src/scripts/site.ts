@@ -160,3 +160,46 @@ document.querySelectorAll<HTMLFormElement>('[data-newsletter]').forEach((form) =
   const map: Record<string, string> = { '#about': '/about', '#research': '/research', '#workpackages': '/research#work-packages', '#news': '/news', '#events': '/news', '#contact': '/contact' };
   if (location.pathname === '/' && map[location.hash]) location.replace(map[location.hash]);
 }
+
+/* Citation pop-ups: hovering or focusing a short citation ("Knapp 2013") shows the full reference; the link (or the pop-up)
+   opens the publication in a new tab. One shared pop-up in <body>, so gallery scrollers never clip it.
+   It stays open while the pointer is on it and closes with Escape (WCAG 1.4.13). */
+const cites = document.querySelectorAll<HTMLAnchorElement>('a.cite[data-ref]');
+if (cites.length) {
+  const tip = document.createElement('div');
+  tip.className = 'cite-tip'; tip.id = 'cite-tip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true;
+  const text = document.createElement('span');
+  const hint = document.createElement('span');
+  hint.className = 'hint'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'Click to open the publication \u2197';
+  tip.append(text, hint);
+  document.body.append(tip);
+  let cur: HTMLAnchorElement | null = null, timer = 0;
+  const place = (a: HTMLAnchorElement) => {
+    const r = a.getBoundingClientRect(), t = tip.getBoundingClientRect(), m = 10;
+    const left = Math.min(Math.max(m, r.left + r.width / 2 - t.width / 2), innerWidth - t.width - m);
+    const above = r.top - t.height - 8;
+    tip.style.left = `${Math.round(left)}px`;
+    tip.style.top = `${Math.round(above >= m ? above : r.bottom + 8)}px`;
+  };
+  const show = (a: HTMLAnchorElement) => {
+    clearTimeout(timer);
+    if (cur && cur !== a) cur.removeAttribute('aria-describedby');
+    cur = a; text.textContent = a.dataset.ref ?? ''; tip.hidden = false;
+    a.setAttribute('aria-describedby', 'cite-tip');
+    place(a);
+  };
+  const hide = () => { clearTimeout(timer); tip.hidden = true; cur?.removeAttribute('aria-describedby'); cur = null; };
+  const hideSoon = () => { clearTimeout(timer); timer = window.setTimeout(hide, 250); };
+  cites.forEach((a) => {
+    a.addEventListener('mouseenter', () => show(a));
+    a.addEventListener('mouseleave', hideSoon);
+    a.addEventListener('focus', () => show(a));
+    a.addEventListener('blur', hideSoon);
+  });
+  tip.addEventListener('mouseenter', () => clearTimeout(timer));
+  tip.addEventListener('mouseleave', hideSoon);
+  tip.addEventListener('click', () => { if (cur) { window.open(cur.href, '_blank', 'noopener'); hide(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !tip.hidden) hide(); });
+  addEventListener('scroll', () => { if (cur) place(cur); }, { passive: true, capture: true });
+  addEventListener('resize', hide);
+}

@@ -7,3 +7,13 @@
 # News and events merged into one page (10 Nov 2026)
 /events                /news            301
 /events.html           /news            301
+
+# Short links behind the QR codes on printed material (21 Nov 2026). 302 = temporary, so a destination
+# can be changed here later without phones or browsers having cached the old one. Keep these lines:
+# the codes are printed and cannot be changed.
+/go/follow             /contact#follow                                 302
+/go/newsletter         /contact#newsletter                             302
+/go/instagram          https://www.instagram.com/biolandcy/            302
+/go/linkedin           https://www.linkedin.com/company/bioland-cy/    302
+/go/facebook           https://www.facebook.com/biolandcy              302
+/go/eratosthenes       https://eratosthenes.org.cy                     302
