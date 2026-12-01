@@ -378,6 +378,7 @@ body.pa { --logo-h: 72px; }
 .pa .prose { line-height: 1.68; }
 .pa .prose h2 { margin: 1.5em 0 0.45em; line-height: 1.05; }
 .pa .prose h3 { margin: 1.3em 0 0.4em; }
+.pa .prose li::marker { color: var(--sky); } /* global.css uses ochre; Night Orbit never shows orange */
 .pa article > .wrap picture img, .pa .prose img { border-radius: 16px; }
 
 /* News & events (merged 10 Nov 2026) */
