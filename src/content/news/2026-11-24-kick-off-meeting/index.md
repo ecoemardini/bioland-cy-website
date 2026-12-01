@@ -1,11 +1,12 @@
 ---
-type: news
+type: event
 title: BIOLAND-Cy kick-off meeting in Nicosia
 date: 2026-11-24
+time: "10:00"
+format: hybrid
 summary: BIOLAND-Cy, the first bioarchaeology project of the ERATOSTHENES Centre of Excellence, held its kick-off meeting in Nicosia and presented the project to local stakeholders in Cyprus.
 cover: kickoff_group_photo.jpg
 cover_alt: Participants of the BIOLAND-Cy kick-off meeting standing in front of the venue in Nicosia, 24 November 2026
-end_date: 2026-11-24
 location: True Heart Cafe (Nicosia)
 social_url: https://www.instagram.com/p/DgaA4P0CDWC/
 draft: false
